@@ -40,7 +40,7 @@ interface SidebarNavItemProps {
 const normalizePath = (path: string) => path.replace(/^\/(ar|en|fr)(?=\/)/, "");
 
 const pathMatches = (pathname: string, href?: string) =>
-  Boolean(href && (pathname === href || pathname.startsWith(`${href}/`)));
+  Boolean(href && (pathname === href || (href !== "/dashboard" && pathname.startsWith(`${href}/`))));
 
 function SidebarNavItem({
   item,
@@ -151,7 +151,7 @@ export function DashboardSidebar({
   const pathname = normalizePath(usePathname() ?? "");
   const t = useTranslations("Navigation");
 
-  const navItems = [
+  const navItems: any[] = [
     { href: "/dashboard", icon: LayoutDashboard, label: t("dashboard") },
     {
       label: "Sales",
