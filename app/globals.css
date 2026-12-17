@@ -250,3 +250,156 @@
   }
 }
 
+
+
+/* -------------------------------------------------------------------------- */
+/* Dashboard visual system                                                    */
+/* Scoped to the authenticated workspace so the public-facing site is intact. */
+/* -------------------------------------------------------------------------- */
+
+.dashboard-app {
+  --background: 220 24% 97%;
+  --foreground: 222 28% 13%;
+  --card: 0 0% 100%;
+  --card-foreground: 222 28% 13%;
+  --popover: 0 0% 100%;
+  --popover-foreground: 222 28% 13%;
+  --primary: 190 88% 39%;
+  --primary-foreground: 0 0% 100%;
+  --secondary: 215 24% 94%;
+  --secondary-foreground: 222 24% 18%;
+  --muted: 215 24% 95%;
+  --muted-foreground: 218 12% 43%;
+  --accent: 190 45% 94%;
+  --accent-foreground: 190 75% 25%;
+  --border: 216 20% 88%;
+  --input: 216 20% 88%;
+  --ring: 190 88% 39%;
+  --radius: 0.9rem;
+  color-scheme: light;
+  isolation: isolate;
+}
+
+.dark .dashboard-app {
+  --background: 222 22% 8%;
+  --foreground: 210 20% 96%;
+  --card: 222 20% 11%;
+  --card-foreground: 210 20% 96%;
+  --popover: 222 20% 12%;
+  --popover-foreground: 210 20% 96%;
+  --primary: 190 88% 52%;
+  --primary-foreground: 222 35% 9%;
+  --secondary: 220 17% 16%;
+  --secondary-foreground: 210 20% 94%;
+  --muted: 220 17% 15%;
+  --muted-foreground: 216 12% 66%;
+  --accent: 190 35% 16%;
+  --accent-foreground: 190 85% 75%;
+  --border: 220 16% 20%;
+  --input: 220 16% 22%;
+  --ring: 190 88% 52%;
+  color-scheme: dark;
+}
+
+.dashboard-app,
+.dashboard-app * {
+  min-width: 0;
+}
+
+.dashboard-app {
+  font-size: 14px;
+  text-rendering: optimizeLegibility;
+}
+
+.dashboard-app h1 {
+  font-size: clamp(1.65rem, 2.3vw, 2.15rem);
+  font-weight: 700;
+  letter-spacing: -0.04em;
+  line-height: 1.16;
+}
+
+.dashboard-app h2 {
+  font-size: clamp(1.2rem, 1.7vw, 1.5rem);
+  font-weight: 650;
+  letter-spacing: -0.025em;
+  line-height: 1.25;
+}
+
+.dashboard-app p {
+  font-weight: 400;
+  letter-spacing: 0;
+}
+
+.dashboard-app label {
+  text-transform: none;
+  letter-spacing: 0;
+}
+
+.dashboard-app [data-slot="card"] {
+  border-radius: 1rem;
+  border-color: hsl(var(--border) / 0.9);
+}
+
+.dashboard-app [data-slot="card-title"] {
+  letter-spacing: -0.02em;
+}
+
+.dashboard-app .dashboard-sidebar {
+  background-color: hsl(var(--card));
+}
+
+.dashboard-app .dashboard-topbar {
+  background-color: hsl(var(--background) / 0.88);
+}
+
+.dashboard-app .dashboard-main {
+  scrollbar-gutter: stable;
+}
+
+.dashboard-app table {
+  border-collapse: separate;
+  border-spacing: 0;
+}
+
+.dashboard-app table thead th {
+  color: hsl(var(--muted-foreground));
+  font-size: 0.68rem;
+  font-weight: 650;
+  letter-spacing: 0.08em;
+  line-height: 1.2;
+  text-transform: uppercase;
+}
+
+.dashboard-app table tbody tr {
+  transition: background-color 160ms ease;
+}
+
+.dashboard-app .recharts-responsive-container {
+  min-width: 0;
+}
+
+@media (max-width: 639px) {
+  .dashboard-app .dashboard-content {
+    padding-top: 1.25rem;
+    padding-bottom: 2rem;
+  }
+
+  .dashboard-app [data-slot="card"] {
+    border-radius: 0.875rem;
+  }
+
+  .dashboard-app table {
+    min-width: 620px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dashboard-app *,
+  .dashboard-app *::before,
+  .dashboard-app *::after {
+    scroll-behavior: auto !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
