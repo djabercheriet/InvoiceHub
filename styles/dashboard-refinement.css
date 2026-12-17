@@ -162,7 +162,7 @@
 
 .dashboard-app [data-slot="card-content"][class~="p-8"],
 .dashboard-app [data-slot="card-content"][class~="p-6"] {
-  padding: 0 1.125rem 1.125rem;
+  padding: 1rem 1.125rem;
 }
 
 .dashboard-app [data-slot="card-title"] {
@@ -286,6 +286,10 @@
   font-size: 13px;
   line-height: 1.4;
   vertical-align: middle;
+}
+
+.dashboard-app [data-slot="table-cell"][class~="p-0"] {
+  padding: 0 !important;
 }
 
 .dashboard-app table tbody tr {
