@@ -28,7 +28,10 @@ export default async function DashboardLayout({
     redirect("/auth/login");
   }
 
-  const isSuperAdmin = user.email === process.env.NEXT_PUBLIC_SUPER_ADMIN_EMAIL;
+  // Keep the workspace shell aligned with the existing server authorization rule.
+  const isSuperAdmin =
+    user.user_metadata?.role === "super_admin" ||
+    user.email === process.env.NEXT_PUBLIC_SUPER_ADMIN_EMAIL;
 
   return (
     <>

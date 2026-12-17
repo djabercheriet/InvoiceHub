@@ -203,7 +203,7 @@ export function DashboardSidebar({
       className={cn(
         "dashboard-sidebar fixed inset-y-0 start-0 z-50 flex h-dvh w-[280px] shrink-0 flex-col border-e border-border/80 bg-card shadow-2xl shadow-slate-950/5 transition-all duration-300 lg:sticky lg:z-20 lg:shadow-none",
         isCollapsed ? "lg:w-[76px]" : "lg:w-[264px]",
-        mobileOpen ? "translate-x-0" : "-translate-x-full rtl:translate-x-full lg:translate-x-0"
+        mobileOpen ? "translate-x-0" : "-translate-x-full lg:translate-x-0"
       )}
     >
       <div className="flex h-[76px] shrink-0 items-center justify-between border-b border-border/70 px-5">
