@@ -127,7 +127,7 @@ function SidebarNavItem({
                 className={cn(
                   "flex min-h-9 items-center rounded-lg px-3 text-[13px] transition-colors",
                   subActive
-                    ? "bg-primary/8 font-semibold text-primary"
+                    ? "bg-primary/10 font-semibold text-primary"
                     : "text-muted-foreground hover:bg-secondary/80 hover:text-foreground"
                 )}
               >
