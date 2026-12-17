@@ -32,9 +32,10 @@ export async function getUserContext(): Promise<UserContext | null> {
       return null
     }
 
-    // Check if super admin (check custom claims or metadata)
+    // Only trust server-managed app metadata or the explicit platform-admin allowlist.
+    // user_metadata is user-editable and must never grant privileged access.
     const isSuperAdmin =
-      user.user_metadata?.role === 'super_admin' ||
+      user.app_metadata?.role === 'super_admin' ||
       user.email === process.env.NEXT_PUBLIC_SUPER_ADMIN_EMAIL
 
     // Get user profile with role and company

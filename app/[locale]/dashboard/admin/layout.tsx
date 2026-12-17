@@ -16,7 +16,7 @@ export default async function AdminLayout({
   // Server-side Super Admin check
   // Match the existing server authorization rule used by protected admin APIs.
   const isSuperAdmin =
-    user.user_metadata?.role === "super_admin" ||
+    user.app_metadata?.role === "super_admin" ||
     user.email === process.env.NEXT_PUBLIC_SUPER_ADMIN_EMAIL;
   if (!isSuperAdmin) {
     redirect("/dashboard");
