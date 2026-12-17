@@ -1,3 +1,4 @@
+import "@/styles/dashboard-refinement.css";
 import { createClient } from "@/lib/supabase/server";
 import { redirect } from "next/navigation";
 import { DashboardSidebar } from "@/components/dashboard-sidebar";
