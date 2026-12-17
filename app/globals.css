@@ -337,7 +337,6 @@
 
 .dashboard-app [data-slot="card"] {
   border-radius: 1rem;
-  border-color: hsl(var(--border) / 0.9);
 }
 
 .dashboard-app [data-slot="card-title"] {
