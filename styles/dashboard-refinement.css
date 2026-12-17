@@ -356,11 +356,11 @@
    drawer leave/enter from the correct logical edge in RTL languages. */
 @media (max-width: 1023px) {
   html[dir="rtl"] .dashboard-app > aside.dashboard-sidebar:not(.translate-x-0) {
-    translate: 100% 0 !important;
+    transform: translateX(100%) !important;
   }
 
   html[dir="rtl"] .dashboard-app > aside.dashboard-sidebar.translate-x-0 {
-    translate: 0 0 !important;
+    transform: translateX(0) !important;
   }
 }
 
