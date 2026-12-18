@@ -1,5 +1,5 @@
 import { NextResponse } from 'next/server';
-import { createAdminClient } from '@/lib/supabase/admin';
+import { createClient } from '@/lib/supabase/server';
 
 export const dynamic = 'force-dynamic';
 
@@ -16,15 +16,17 @@ export async function GET() {
 
   try {
     // 1. Check Database
-    const supabase = createAdminClient();
-    // Health probes are server-side diagnostics. Use the service client so
-    // the probe can verify connectivity without weakening anonymous RLS.
-    const { error: dbError } = await supabase.from('companies').select('id', { count: 'exact', head: true });
-    
-    if (dbError) {
+    const supabase = await createClient();
+    // This RPC executes a trivial invoker-scoped query and exposes no table data.
+    // It keeps health checks working in Preview without granting public table access
+    // or requiring the service-role key.
+    const { data: databaseHealthy, error: dbError } = await supabase.rpc('health_check');
+
+    if (dbError || databaseHealthy !== true) {
+      console.error('[Health] Database connectivity check failed:', dbError?.message || 'Health RPC returned false');
       healthStatus.services.database = 'unhealthy';
       healthStatus.status = 'degraded';
-      healthStatus.error = dbError.message;
+      healthStatus.error = 'Database connectivity check failed';
     } else {
       healthStatus.services.database = 'healthy';
     }
@@ -47,10 +49,11 @@ export async function GET() {
     });
 
   } catch (error: any) {
+    console.error('[Health] Health route failed:', error?.message || 'Unknown error');
     return NextResponse.json({
       status: 'unhealthy',
-      error: error.message,
+      error: 'Health check failed',
       timestamp: new Date().toISOString(),
-    }, { status: 500 });
+    }, { status: 500, headers: { 'Cache-Control': 'no-store' } });
   }
 }
