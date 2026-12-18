@@ -28,12 +28,12 @@ BEGIN
   RETURN QUERY
   SELECT
     p.id,
-    p.full_name,
-    p.role,
+    p.full_name::text,
+    p.role::text,
     p.company_id,
     p.created_at,
-    au.email,
-    c.name AS company_name,
+    au.email::text,
+    c.name::text AS company_name,
     p.is_active
   FROM public.profiles AS p
   LEFT JOIN auth.users AS au ON au.id = p.id
