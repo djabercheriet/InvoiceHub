@@ -41,6 +41,8 @@ interface UserProfile {
   company_id: string | null
   companies: { name: string } | null
   created_at: string
+  is_active: boolean
+  company_name?: string | null
 }
 
 export default function AdminUsersPage() {
@@ -59,13 +61,13 @@ export default function AdminUsersPage() {
   const fetchUsers = async () => {
     setLoading(true)
     try {
-      const { data, error } = await supabase
-        .from('profiles')
-        .select('*, companies(name)')
-        .order('created_at', { ascending: false })
-      
+      const { data, error } = await supabase.rpc('platform_users_directory')
       if (error) throw error
-      setUsers(data || [])
+      const profiles = (data || []).map((profile: any) => ({
+        ...profile,
+        companies: profile.company_name ? { name: profile.company_name } : null,
+      }))
+      setUsers(profiles)
     } catch (err: any) {
       toast.error('Failed to access identity matrix: ' + err.message)
     } finally {
@@ -83,7 +85,11 @@ export default function AdminUsersPage() {
 
     try {
       if (selectedUser) {
-        const { error } = await supabase.from('profiles').update(data).eq('id', selectedUser.id)
+        const { error } = await supabase.rpc('platform_update_user_profile', {
+          p_user_id: selectedUser.id,
+          p_full_name: String(data.full_name || ''),
+          p_role: String(data.role || ''),
+        })
         if (error) throw error
         toast.success('Identity protocols updated.')
       }
@@ -95,12 +101,14 @@ export default function AdminUsersPage() {
   }
 
   const handleDelete = async (user: UserProfile) => {
-    if (!confirm(`AUTHORIZED ACTION: Revoke all credentials for operator "${user.full_name || 'Unknown'}"? This action is irreversible.`)) return
+    if (!confirm(`Revoke InvoiceHub access for "${user.full_name || 'Unknown'}"? Their authentication identity will be retained and their business records will not be deleted.`)) return
     
     try {
-      const { error } = await supabase.from('profiles').delete().eq('id', user.id)
+      const { error } = await supabase.rpc('platform_revoke_user_access', {
+        p_user_id: user.id,
+      })
       if (error) throw error
-      toast.success('Identity purged from registry.')
+      toast.success('InvoiceHub access revoked. Authentication identity retained.')
       fetchUsers()
     } catch (err: any) {
       toast.error('Identity purge failed.')
@@ -209,9 +217,10 @@ export default function AdminUsersPage() {
                           <div>
                             <div className="font-bold text-foreground tracking-tight">{profile.full_name || 'Unknown Operator'}</div>
                             <div className="flex items-center gap-2 mt-0.5">
-                               <Fingerprint className="w-3 h-3 text-muted-foreground opacity-40" />
-                               <span className="text-[10px] font-mono text-muted-foreground/30 tracking-widest">{profile.id.substring(0,16).toUpperCase()}</span>
+                               <Mail className="w-3 h-3 text-muted-foreground opacity-40" />
+                               <span className="text-[11px] text-muted-foreground">{profile.email || 'No email on file'}</span>
                             </div>
+                            <div className="text-[9px] font-mono text-muted-foreground/40 tracking-widest mt-0.5">{profile.id.substring(0,16).toUpperCase()}</div>
                           </div>
                        </div>
                     </td>
@@ -235,8 +244,8 @@ export default function AdminUsersPage() {
                     </td>
                     <td className="py-6 px-8 text-right">
                        <div className="flex flex-col items-end">
-                          <span className="text-foreground text-xs font-bold tracking-tight">Active Stream</span>
-                          <span className="text-[9px] font-black text-muted-foreground/30 uppercase tracking-widest mt-1">Handshake Valid</span>
+                          <span className="text-foreground text-xs font-bold tracking-tight">{profile.is_active ? 'Access Active' : 'Access Revoked'}</span>
+                          <span className="text-[9px] font-black text-muted-foreground/40 uppercase tracking-widest mt-1">{profile.is_active ? 'Authorized' : 'Disabled'}</span>
                        </div>
                     </td>
                     <td className="py-6 px-8 text-right">
@@ -289,7 +298,11 @@ export default function AdminUsersPage() {
 
            <div className="space-y-2">
               <Label htmlFor="role" className="text-[10px] font-black uppercase tracking-[0.2em] text-muted-foreground/60 ml-1">Authorization Level (admin / member)</Label>
-              <Input id="role" name="role" defaultValue={selectedUser?.role || ''} placeholder="admin" className="h-12 bg-background border-border/40 focus:border-primary/50 rounded-2xl font-mono tracking-widest" required />
+              <select id="role" name="role" defaultValue={selectedUser?.role || 'staff'} className="h-12 w-full rounded-2xl border border-border/40 bg-background px-4 font-mono text-sm tracking-widest focus:border-primary/50">
+                <option value="owner">owner</option>
+                <option value="admin">admin</option>
+                <option value="staff">staff</option>
+              </select>
            </div>
 
            <div className="p-6 rounded-3xl bg-amber-500/5 border border-amber-500/10 flex items-start gap-4">

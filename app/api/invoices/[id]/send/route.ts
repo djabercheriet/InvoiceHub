@@ -1,41 +1,55 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { createClient } from '@/lib/supabase/server';
+import { getUserContext } from '@/lib/auth/authorization';
 import { enqueue } from '@/lib/jobs/queue';
 
 export async function POST(
-  req: NextRequest,
-  { params }: { params: Promise<{ id: string }> }
+  _req: NextRequest,
+  { params }: { params: Promise<{ id: string }> },
 ) {
   try {
-    const supabase = await createClient();
-    const { id } = await params;
+    const context = await getUserContext();
+    if (!context || (!context.isSuperAdmin &&
+      (!context.companyId || !['owner', 'admin'].includes(context.role)))) {
+      return NextResponse.json({ error: 'Forbidden' }, { status: 403 });
+    }
 
-    // 1. Fetch metadata to verify existence and get company/user context
-    const { data: invoice, error: invErr } = await supabase
+    const { id } = await params;
+    if (!id) {
+      return NextResponse.json({ error: 'Invoice ID is required' }, { status: 400 });
+    }
+
+    const supabase = await createClient();
+    const { data: invoice, error } = await supabase
       .from('invoices')
       .select('id, company_id, created_by')
       .eq('id', id)
       .single();
 
-    if (invErr || !invoice) {
-        return NextResponse.json({ error: "Manifest index not found." }, { status: 404 });
+    if (error || !invoice) {
+      return NextResponse.json({ error: 'Invoice not found' }, { status: 404 });
     }
 
-    // 2. Queue for background processing
+    if (!context.isSuperAdmin && invoice.company_id !== context.companyId) {
+      return NextResponse.json({ error: 'Forbidden' }, { status: 403 });
+    }
+
     await enqueue('INVOICE_PROCESS', {
       invoiceId: invoice.id,
       companyId: invoice.company_id,
       userId: invoice.created_by,
-      shouldSendEmail: true
+      shouldSendEmail: true,
     });
 
-    return NextResponse.json({ 
-        success: true, 
-        message: "Dispatch request accepted. Processing in background.",
-    }, { status: 202 });
-
+    return NextResponse.json(
+      { success: true, message: 'Invoice dispatch queued.' },
+      { status: 202, headers: { 'Cache-Control': 'no-store' } },
+    );
   } catch (error: any) {
-    console.error("[DISPATCH QUEUE ERROR]", error);
-    return NextResponse.json({ error: error.message }, { status: 500 });
+    console.error('[INVOICE_DISPATCH_ERROR]', error);
+    return NextResponse.json(
+      { error: 'Failed to queue invoice dispatch' },
+      { status: 500, headers: { 'Cache-Control': 'no-store' } },
+    );
   }
 }
