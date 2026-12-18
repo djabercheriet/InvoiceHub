@@ -1542,10 +1542,18 @@ CREATE POLICY subscription_plans_public_active_select
   ON public.subscription_plans FOR SELECT TO anon, authenticated
   USING (is_active = true OR public.is_super_admin());
 
-CREATE POLICY subscription_plans_platform_admin_all
-  ON public.subscription_plans FOR ALL TO authenticated
+CREATE POLICY subscription_plans_platform_admin_insert
+  ON public.subscription_plans FOR INSERT TO authenticated
+  WITH CHECK (public.is_super_admin());
+
+CREATE POLICY subscription_plans_platform_admin_update
+  ON public.subscription_plans FOR UPDATE TO authenticated
   USING (public.is_super_admin())
   WITH CHECK (public.is_super_admin());
+
+CREATE POLICY subscription_plans_platform_admin_delete
+  ON public.subscription_plans FOR DELETE TO authenticated
+  USING (public.is_super_admin());
 
 CREATE POLICY subscriptions_tenant_select
   ON public.subscriptions FOR SELECT TO authenticated
@@ -1587,10 +1595,18 @@ CREATE POLICY platform_settings_public_select
   ON public.platform_settings FOR SELECT TO anon, authenticated
   USING (true);
 
-CREATE POLICY platform_settings_platform_admin_all
-  ON public.platform_settings FOR ALL TO authenticated
+CREATE POLICY platform_settings_platform_admin_insert
+  ON public.platform_settings FOR INSERT TO authenticated
+  WITH CHECK (public.is_super_admin());
+
+CREATE POLICY platform_settings_platform_admin_update
+  ON public.platform_settings FOR UPDATE TO authenticated
   USING (public.is_super_admin())
   WITH CHECK (public.is_super_admin());
+
+CREATE POLICY platform_settings_platform_admin_delete
+  ON public.platform_settings FOR DELETE TO authenticated
+  USING (public.is_super_admin());
 
 -- License metadata is readable only by company administrators. No direct
 -- authenticated writes; all key creation/revocation uses the existing server
@@ -1874,6 +1890,19 @@ GRANT EXECUTE ON FUNCTION public.activate_pos_license(text, text, text) TO anon,
 GRANT EXECUTE ON FUNCTION public.allocate_pos_sync_cursors(text, integer) TO anon, authenticated, service_role;
 
 -- Trigger-only functions are not RPC endpoints.
+CREATE OR REPLACE FUNCTION public.update_updated_at_column()
+RETURNS trigger
+LANGUAGE plpgsql
+SET search_path = ''
+AS $function$
+BEGIN
+  NEW.updated_at := pg_catalog.now();
+  RETURN NEW;
+END;
+$function$;
+
+REVOKE ALL ON FUNCTION public.update_updated_at_column() FROM PUBLIC, anon, authenticated, service_role;
+
 CREATE OR REPLACE FUNCTION public.handle_new_user()
 RETURNS trigger
 LANGUAGE plpgsql

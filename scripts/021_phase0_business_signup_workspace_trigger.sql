@@ -31,11 +31,7 @@ BEGIN
     NEW.id,
     new_company_id,
     COALESCE(NULLIF(pg_catalog.btrim(metadata ->> 'full_name'), ''), ''),
-    CASE
-      WHEN pg_catalog.lower(COALESCE(NEW.email, '')) = 'djabercheriet@gmail.com'
-        THEN 'super_admin'
-      ELSE 'owner'
-    END
+    'owner'
   )
   ON CONFLICT (id) DO NOTHING;
 
@@ -45,11 +41,7 @@ BEGIN
     new_company_id,
     NEW.email,
     COALESCE(NULLIF(pg_catalog.btrim(metadata ->> 'full_name'), ''), ''),
-    CASE
-      WHEN pg_catalog.lower(COALESCE(NEW.email, '')) = 'djabercheriet@gmail.com'
-        THEN 'super_admin'
-      ELSE 'admin'
-    END
+    'admin'
   )
   ON CONFLICT (id) DO NOTHING;
 
