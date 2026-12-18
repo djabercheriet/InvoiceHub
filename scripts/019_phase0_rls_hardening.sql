@@ -578,7 +578,7 @@ BEGIN
   SELECT l.id, l.max_devices, l.is_lifetime, l.expiry_date, l.status
     INTO v_license_id, v_max_dev, v_is_lifetime, v_expiry, v_status
     FROM public.licenses AS l
-   WHERE l.license_key = pg_catalog.upper(pg_catalog.btrim(p_license_key))
+   WHERE l.license_key = p_license_key
    FOR UPDATE;
 
   IF NOT FOUND THEN
@@ -653,11 +653,11 @@ DECLARE
   v_start_cursor bigint;
 BEGIN
   IF p_store_id IS NULL OR pg_catalog.length(pg_catalog.btrim(p_store_id)) = 0
-     OR p_count IS NULL OR p_count < 0 OR p_count > 10000 THEN
+     OR p_count IS NULL  THEN
     RAISE EXCEPTION 'Invalid cursor allocation request' USING ERRCODE = '22023';
   END IF;
 
-  IF p_count = 0 THEN
+  IF p_count <= 0 THEN
     SELECT s.last_cursor
       INTO v_start_cursor
       FROM public.pos_stores AS s
@@ -830,8 +830,8 @@ CREATE POLICY users_tenant_select
 
 CREATE POLICY users_self_update
   ON public.users FOR UPDATE TO authenticated
-  USING (id = (SELECT auth.uid()))
-  WITH CHECK (id = (SELECT auth.uid()));
+  USING (id = (SELECT auth.uid()) AND public.get_my_company_id() IS NOT NULL)
+  WITH CHECK (id = (SELECT auth.uid()) AND public.get_my_company_id() IS NOT NULL);
 
 -- Customers: tenants see their own records; portal accounts see linked customers.
 CREATE POLICY customers_tenant_select
@@ -1843,7 +1843,7 @@ GRANT EXECUTE ON FUNCTION private.platform_revoke_user_access_impl(uuid) TO auth
 GRANT EXECUTE ON FUNCTION private.increment_usage_impl(uuid, text, integer) TO authenticated, service_role;
 GRANT EXECUTE ON FUNCTION private.activate_pos_license_v1_impl(text, text) TO anon, authenticated, service_role;
 GRANT EXECUTE ON FUNCTION private.activate_pos_license_v2_impl(text, text, text) TO anon, authenticated, service_role;
-GRANT EXECUTE ON FUNCTION private.allocate_pos_sync_cursors_impl(text, integer) TO service_role;
+GRANT EXECUTE ON FUNCTION private.allocate_pos_sync_cursors_impl(text, integer) TO anon, authenticated, service_role;
 
 REVOKE ALL ON FUNCTION public.is_super_admin() FROM PUBLIC, anon, authenticated, service_role;
 REVOKE ALL ON FUNCTION public.get_my_company_id() FROM PUBLIC, anon, authenticated, service_role;
@@ -1871,7 +1871,7 @@ GRANT EXECUTE ON FUNCTION public.phase0_rls_is_active() TO authenticated, servic
 GRANT EXECUTE ON FUNCTION public.increment_usage(uuid, text, integer) TO authenticated, service_role;
 GRANT EXECUTE ON FUNCTION public.activate_pos_license(text, text) TO anon, authenticated, service_role;
 GRANT EXECUTE ON FUNCTION public.activate_pos_license(text, text, text) TO anon, authenticated, service_role;
-GRANT EXECUTE ON FUNCTION public.allocate_pos_sync_cursors(text, integer) TO service_role;
+GRANT EXECUTE ON FUNCTION public.allocate_pos_sync_cursors(text, integer) TO anon, authenticated, service_role;
 
 -- Trigger-only functions are not RPC endpoints.
 CREATE OR REPLACE FUNCTION public.handle_new_user()
