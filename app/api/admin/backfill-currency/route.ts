@@ -1,11 +1,16 @@
 import { NextResponse } from 'next/server';
 import { createClient } from '@/lib/supabase/server';
 import { fxService } from '@/lib/domain/finance/fx.service';
+import { getUserContext } from '@/lib/auth/authorization';
 
 export async function GET() {
-  const supabase = await createClient();
-  
   try {
+    const context = await getUserContext();
+    if (!context?.isSuperAdmin) {
+      return NextResponse.json({ error: 'Forbidden' }, { status: 403 });
+    }
+
+    const supabase = await createClient();
     // 1. Fetch invoices with NULL base_currency_total
     const { data: invoices } = await supabase
       .from('invoices')
