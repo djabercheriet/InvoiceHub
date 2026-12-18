@@ -1561,7 +1561,7 @@ CREATE POLICY automation_logs_tenant_insert
 -- Subscription data and platform catalog.
 CREATE POLICY subscription_plans_public_active_select
   ON public.subscription_plans FOR SELECT TO anon, authenticated
-  USING (is_active = true OR public.is_super_admin());
+  USING (is_active = true);
 
 CREATE POLICY subscription_plans_platform_admin_insert
   ON public.subscription_plans FOR INSERT TO authenticated
