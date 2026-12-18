@@ -41,7 +41,7 @@ export async function getUserContext(): Promise<UserContext | null> {
     // Get user profile with role and company
     const { data: profile, error: profileError } = await supabase
       .from('profiles')
-      .select('role, company_id')
+      .select('role, company_id, is_active')
       .eq('id', user.id)
       .single()
 
@@ -57,6 +57,10 @@ export async function getUserContext(): Promise<UserContext | null> {
         }
       }
       return null
+    }
+
+    if (profile.is_active === false) {
+      return null;
     }
 
     return {
