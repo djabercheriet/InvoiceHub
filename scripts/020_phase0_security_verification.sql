@@ -76,3 +76,64 @@ SELECT
       AND event_object_table = 'activations'
       AND trigger_name = 'on_activation_changed') AS license_device_counter_trigger_count,
   public.phase0_rls_is_active() AS phase0_rls_active;
+
+
+-- Public API wrappers are INVOKER functions; security-definer implementations
+-- are in the non-exposed private schema. Trigger functions remain callable by
+-- the trigger engine only, not by Data API roles.
+SELECT
+  p.proname,
+  pg_get_function_identity_arguments(p.oid) AS args,
+  p.prosecdef AS public_is_security_definer,
+  has_function_privilege('anon', p.oid, 'EXECUTE') AS anon_execute,
+  has_function_privilege('authenticated', p.oid, 'EXECUTE') AS authenticated_execute,
+  has_function_privilege('service_role', p.oid, 'EXECUTE') AS service_execute,
+  (p.proconfig @> ARRAY['search_path=""']) AS fixed_empty_search_path
+FROM pg_proc p
+JOIN pg_namespace n ON n.oid = p.pronamespace
+WHERE n.nspname = 'public'
+  AND p.proname IN (
+    'is_super_admin','get_my_company_id','is_my_company_admin',
+    'get_public_invoice_by_token','mark_public_invoice_viewed_by_token',
+    'platform_users_directory','platform_update_user_profile',
+    'platform_revoke_user_access','phase0_rls_is_active',
+    'increment_usage','activate_pos_license','allocate_pos_sync_cursors',
+    'handle_new_user','handle_new_portal_user',
+    'update_license_device_count','update_updated_at_column'
+  )
+ORDER BY p.proname, args;
+
+SELECT
+  (SELECT count(*)
+     FROM pg_proc p JOIN pg_namespace n ON n.oid=p.pronamespace
+    WHERE n.nspname='public'
+      AND p.prosecdef = true
+      AND (
+        has_function_privilege('anon',p.oid,'EXECUTE')
+        OR has_function_privilege('authenticated',p.oid,'EXECUTE')
+      )
+  ) AS public_security_definer_functions_callable_by_api_roles,
+  (SELECT rolbypassrls FROM pg_roles WHERE rolname='service_role') AS service_role_bypasses_rls,
+  (SELECT count(*) FROM pg_tables
+    WHERE schemaname='public' AND rowsecurity = false
+  ) AS public_tables_without_rls;
+
+SELECT
+  (SELECT count(*) FROM pg_policies
+    WHERE schemaname='public'
+      AND tablename='platform_settings'
+      AND cmd='SELECT'
+      AND roles @> ARRAY['authenticated']::name[]
+  ) AS platform_settings_authenticated_select_policy_count,
+  (SELECT count(*) FROM pg_policies
+    WHERE schemaname='public'
+      AND tablename='subscription_plans'
+      AND cmd='SELECT'
+      AND roles @> ARRAY['authenticated']::name[]
+  ) AS subscription_plans_authenticated_select_policy_count,
+  (SELECT count(*) FROM pg_policies
+    WHERE schemaname='public'
+      AND tablename='invoices'
+      AND roles @> ARRAY['anon']::name[]
+      AND cmd='SELECT'
+  ) AS anonymous_invoice_select_policy_count;
