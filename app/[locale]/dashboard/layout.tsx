@@ -1,3 +1,5 @@
+import "@/styles/dashboard-refinement.css";
+import { getUserContext } from "@/lib/auth/authorization";
 import { createClient } from "@/lib/supabase/server";
 import { redirect } from "next/navigation";
 import { DashboardSidebar } from "@/components/dashboard-sidebar";
@@ -17,24 +19,20 @@ export default async function DashboardLayout({
 }: {
   children: React.ReactNode;
 }) {
-  const supabase = await createClient();
+  const context = await getUserContext();
 
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
-
-  if (!user) {
-    redirect("/auth/login");
+  if (!context) {
+    redirect("/auth/login?error=access_revoked");
   }
 
-  const isSuperAdmin = user.email === process.env.NEXT_PUBLIC_SUPER_ADMIN_EMAIL;
+  const isSuperAdmin = context.isSuperAdmin;
 
   return (
     <>
       <CommandPalette />
       <DashboardShell
         isSuperAdmin={isSuperAdmin}
-        userEmail={user.email}
+        userEmail={context.email}
         signOutAction={handleSignOut}
       >
         {children}

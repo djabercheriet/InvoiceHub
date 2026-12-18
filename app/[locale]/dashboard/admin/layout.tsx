@@ -1,4 +1,4 @@
-import { createClient } from "@/lib/supabase/server";
+import { getUserContext } from "@/lib/auth/authorization";
 import { redirect } from "next/navigation";
 
 export default async function AdminLayout({
@@ -6,22 +6,18 @@ export default async function AdminLayout({
 }: {
   children: React.ReactNode;
 }) {
-  const supabase = await createClient();
-  const { data: { user } } = await supabase.auth.getUser();
+  const context = await getUserContext();
 
-  if (!user) {
-    redirect("/auth/login");
+  if (!context) {
+    redirect("/auth/login?error=access_revoked");
   }
 
-  // Server-side Super Admin check
-  const isSuperAdmin = user.email === process.env.NEXT_PUBLIC_SUPER_ADMIN_EMAIL;
-  if (!isSuperAdmin) {
+  if (!context.isSuperAdmin) {
     redirect("/dashboard");
   }
 
   return (
     <div className="relative flex-1 animate-in fade-in slide-in-from-bottom-4 duration-1000">
-      {/* Subtle Global Glow */}
       <div className="absolute top-0 right-0 w-[500px] h-[500px] bg-indigo-500/5 blur-[120px] rounded-full pointer-events-none" />
       {children}
     </div>

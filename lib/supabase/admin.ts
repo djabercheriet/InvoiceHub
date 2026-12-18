@@ -46,23 +46,9 @@ export async function adminRevokeActivation(activationId: string) {
       
     if (delErr) throw delErr
 
-    // 3. Get License
-    const { data: license, error: licErr } = await supabase
-      .from('licenses')
-      .select('used_devices')
-      .eq('id', activation.license_id)
-      .single()
+    // The on_activation_changed database trigger decrements used_devices
+    // atomically when the activation row is deleted. Do not update it again here.
 
-    if (licErr) throw licErr
-
-    // 4. Decrement (atomicity isn't strictly guaranteed here via separate calls, 
-    // but acceptable for admin dashboard usage where concurrency is ~0).
-    const { error: updateErr } = await supabase
-      .from('licenses')
-      .update({ used_devices: Math.max(0, (license?.used_devices || 1) - 1) })
-      .eq('id', activation.license_id)
-
-    if (updateErr) throw updateErr
 
     return { success: true, error: null }
   } catch (error: any) {

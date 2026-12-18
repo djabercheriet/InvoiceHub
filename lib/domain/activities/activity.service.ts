@@ -50,8 +50,10 @@ export const activityService = {
         entity_type: params.entityType,
         entity_id: params.entityId,
         activity_type: params.activityType,
-        metadata: params.metadata || {},
-        created_by: params.userId
+        metadata: {
+          ...(params.metadata || {}),
+          ...(params.userId ? { actor_user_id: params.userId } : {}),
+        }
       })
       .select()
       .single();

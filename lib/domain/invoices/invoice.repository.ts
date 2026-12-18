@@ -97,15 +97,29 @@ export async function getInvoicesByCustomerId(customerId: string) {
     .order('created_at', { ascending: false });
 }
 
+const PUBLIC_INVOICE_TOKEN_PATTERN =
+  /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
+
 export async function getInvoiceByToken(token: string) {
   const supabase = await createClient();
-  return await supabase
-    .from('invoices')
-    .select(`
-      *,
-      customers(name, email, phone, address),
-      invoice_items(*, products(name, sku))
-    `)
-    .eq('public_token', token)
-    .single();
+
+  if (!PUBLIC_INVOICE_TOKEN_PATTERN.test(token)) {
+    return { data: null, error: new Error('Invalid invoice link') };
+  }
+
+  return await supabase.rpc('get_public_invoice_by_token', {
+    p_token: token,
+  });
+}
+
+export async function markInvoiceViewedByToken(token: string) {
+  const supabase = await createClient();
+
+  if (!PUBLIC_INVOICE_TOKEN_PATTERN.test(token)) {
+    return { data: null, error: new Error('Invalid invoice link') };
+  }
+
+  return await supabase.rpc('mark_public_invoice_viewed_by_token', {
+    p_token: token,
+  });
 }

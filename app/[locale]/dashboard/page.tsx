@@ -1,16 +1,13 @@
 'use client'
 
-import { Card, CardContent, CardDescription, CardHeader, CardTitle, CardFooter } from '@/components/ui/card'
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import {
   LineChart,
   Line,
-  BarChart,
-  Bar,
   XAxis,
   YAxis,
   CartesianGrid,
   Tooltip,
-  Legend,
   ResponsiveContainer,
 } from 'recharts'
 import {
@@ -61,10 +58,6 @@ interface ActivityEntry {
   detail: string
   created_at: string
   activity_type: string
-}
-
-const getCurrencySymbol = (currencyCode: string) => {
-  return new Intl.NumberFormat('en-US', { style: 'currency', currency: currencyCode }).format(0).replace(/\d.,/g, '').trim();
 }
 
 export default function DashboardPage() {
@@ -216,296 +209,307 @@ export default function DashboardPage() {
 
   if (loading || loadingData) {
     return (
-      <div className="space-y-8 animate-pulse p-4">
-        <div className="h-10 w-48 bg-muted rounded mb-8" />
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-          {[...Array(4)].map((_, i) => (
-            <div key={i} className="h-32 bg-muted rounded-xl" />
+      <div className="space-y-6 animate-pulse">
+        <div className="space-y-2">
+          <div className="h-3 w-28 rounded bg-muted" />
+          <div className="h-8 w-52 rounded-lg bg-muted" />
+          <div className="h-4 w-72 max-w-full rounded bg-muted" />
+        </div>
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
+          {[...Array(4)].map((_, index) => (
+            <div key={index} className="h-32 rounded-2xl border border-border/60 bg-card" />
           ))}
+        </div>
+        <div className="grid grid-cols-1 gap-5 xl:grid-cols-[minmax(0,1.55fr)_minmax(320px,1fr)]">
+          <div className="h-[340px] rounded-2xl border border-border/60 bg-card" />
+          <div className="h-[340px] rounded-2xl border border-border/60 bg-card" />
         </div>
       </div>
     )
   }
 
   return (
-    <div className="space-y-8 animate-in fade-in slide-in-from-bottom-4 duration-1000">
-      {/* Executive Command Header */}
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-6 border-b border-border/60 pb-8">
-        <div className="space-y-1">
-          <h1 className="text-4xl font-bold tracking-tight text-foreground flex items-center gap-3">
-            <TrendingUp className="w-8 h-8 text-primary" />
-            Workspace Intelligence
+    <div className="space-y-6">
+      <section className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+        <div className="space-y-1.5">
+          <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-primary">
+            Bntec workspace
+          </p>
+          <h1 className="text-3xl font-bold tracking-tight text-foreground">
+            Dashboard overview
           </h1>
-          <p className="text-muted-foreground font-medium">
-            Consolidated real-time monitoring of sales trajectory and inventory health.
+          <p className="max-w-2xl text-sm text-muted-foreground">
+            A clear view of your revenue, invoices, customers, and inventory.
           </p>
         </div>
-        <div className="flex items-center gap-4">
-          <div className="flex flex-col items-end gap-1">
-             <div className="flex items-center gap-2 px-4 py-2 bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 text-[10px] font-bold rounded-xl border border-emerald-500/20 shadow-lg shadow-emerald-500/5">
-              <div className="w-1.5 h-1.5 bg-emerald-500 rounded-full animate-ping" />
-              SYSTEMS OPTIMAL
-            </div>
-            <span className="text-[10px] font-bold text-muted-foreground opacity-60">Sync: Just now</span>
-          </div>
-        </div>
-      </div>
+        <Link
+          href="/dashboard/sales/invoices"
+          className="inline-flex h-10 w-fit items-center justify-center gap-2 rounded-xl bg-primary px-4 text-sm font-semibold text-primary-foreground shadow-sm transition-colors hover:bg-primary/90"
+        >
+          View invoices
+          <ArrowUpRight className="h-4 w-4" />
+        </Link>
+      </section>
 
-      {/* AI Advisor Context Widget */}
+      <section className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
+        <Card className="group p-0 shadow-sm transition-all hover:-translate-y-0.5 hover:shadow-md">
+          <CardContent className="flex items-start justify-between gap-4 p-5">
+            <div className="min-w-0">
+              <p className="text-sm font-medium text-muted-foreground">Total revenue</p>
+              <p className="mt-3 truncate text-2xl font-bold tracking-tight text-foreground">
+                {stats.totalRevenue.toLocaleString('en-US', {
+                  style: 'currency',
+                  currency: currencyCode,
+                  minimumFractionDigits: 0,
+                  maximumFractionDigits: 0,
+                })}
+              </p>
+              <p className="mt-1 text-xs text-muted-foreground">All-time invoice volume</p>
+            </div>
+            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary">
+              <DollarSign className="h-5 w-5" />
+            </span>
+          </CardContent>
+        </Card>
+
+        <Card className="group p-0 shadow-sm transition-all hover:-translate-y-0.5 hover:shadow-md">
+          <CardContent className="flex items-start justify-between gap-4 p-5">
+            <div className="min-w-0">
+              <p className="text-sm font-medium text-muted-foreground">Invoices</p>
+              <p className="mt-3 text-2xl font-bold tracking-tight text-foreground">
+                {stats.totalInvoices.toLocaleString()}
+              </p>
+              <p className="mt-1 text-xs text-muted-foreground">Documents created</p>
+            </div>
+            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-sky-500/10 text-sky-600 dark:text-sky-400">
+              <FileText className="h-5 w-5" />
+            </span>
+          </CardContent>
+        </Card>
+
+        <Card className="group p-0 shadow-sm transition-all hover:-translate-y-0.5 hover:shadow-md">
+          <CardContent className="flex items-start justify-between gap-4 p-5">
+            <div className="min-w-0">
+              <p className="text-sm font-medium text-muted-foreground">Customers</p>
+              <p className="mt-3 text-2xl font-bold tracking-tight text-foreground">
+                {stats.customerCount.toLocaleString()}
+              </p>
+              <p className="mt-1 text-xs text-muted-foreground">Customer records</p>
+            </div>
+            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-violet-500/10 text-violet-600 dark:text-violet-400">
+              <Users className="h-5 w-5" />
+            </span>
+          </CardContent>
+        </Card>
+
+        <Card className="group p-0 shadow-sm transition-all hover:-translate-y-0.5 hover:shadow-md">
+          <CardContent className="flex items-start justify-between gap-4 p-5">
+            <div className="min-w-0">
+              <p className="text-sm font-medium text-muted-foreground">Active products</p>
+              <p className="mt-3 text-2xl font-bold tracking-tight text-foreground">
+                {stats.productCount.toLocaleString()}
+              </p>
+              <div className="mt-1 flex items-center gap-2">
+                <span className={cn("h-1.5 w-1.5 rounded-full", lowStockProducts.length > 0 ? "bg-amber-500" : "bg-emerald-500")} />
+                <span className="text-xs text-muted-foreground">
+                  {lowStockProducts.length > 0 ? `${lowStockProducts.length} need attention` : "Stock levels look good"}
+                </span>
+              </div>
+            </div>
+            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-amber-500/10 text-amber-600 dark:text-amber-400">
+              <Package className="h-5 w-5" />
+            </span>
+          </CardContent>
+        </Card>
+      </section>
+
       <AIAdvisor />
 
-      {/* Consolidated Domain KPIs */}
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
-        {/* Sales Domain Card */}
-        <Card className="border-border/50 shadow-sm hover:shadow-xl hover:border-primary/20 transition-all duration-500 overflow-hidden group">
-          <div className="h-1.5 w-full bg-primary/20 group-hover:bg-primary transition-colors" />
-          <CardHeader className="pb-2">
-            <div className="flex items-center justify-between">
-              <CardTitle className="text-xs font-bold tracking-widest text-muted-foreground uppercase">Sales Revenue</CardTitle>
-              <div className="p-2 bg-primary/10 rounded-lg">
-                <DollarSign className="h-4 w-4 text-primary" />
+      <section className="grid grid-cols-1 gap-5 xl:grid-cols-[minmax(0,1.55fr)_minmax(320px,1fr)]">
+        <Card className="min-w-0 shadow-sm">
+          <CardHeader className="pb-1">
+            <div className="flex items-start justify-between gap-3">
+              <div className="space-y-1">
+                <CardTitle className="text-base font-semibold">Revenue over time</CardTitle>
+                <CardDescription>Monthly invoiced revenue for the last six months</CardDescription>
               </div>
+              <span className="rounded-lg bg-primary/10 p-2 text-primary">
+                <TrendingUp className="h-4 w-4" />
+              </span>
             </div>
           </CardHeader>
-          <CardContent>
-            <div className="text-3xl font-extrabold tracking-tight">
-              {stats.totalRevenue.toLocaleString('en-US', { style: 'currency', currency: currencyCode, minimumFractionDigits: 0 })}
-            </div>
-            <div className="flex items-center gap-2 mt-2">
-              <Badge variant="outline" className="text-[9px] font-bold bg-primary/5 border-primary/10 px-1 font-mono">{stats.totalInvoices} INVOICES</Badge>
-              <span className="text-[10px] text-muted-foreground font-medium italic">All-time volume</span>
-            </div>
-          </CardContent>
-          <CardFooter className="pt-0 pb-4">
-             <Link href="/dashboard/sales/overview" className="text-[10px] font-bold text-primary hover:underline flex items-center gap-1">
-               Sales Intelligence <ArrowUpRight className="w-3 h-3" />
-             </Link>
-          </CardFooter>
-        </Card>
-
-        {/* Inventory Domain Card */}
-        <Card className="border-border/50 shadow-sm hover:shadow-xl hover:border-amber-500/20 transition-all duration-500 overflow-hidden group">
-          <div className="h-1.5 w-full bg-amber-500/20 group-hover:bg-amber-500 transition-colors" />
-          <CardHeader className="pb-2">
-            <div className="flex items-center justify-between">
-              <CardTitle className="text-xs font-bold tracking-widest text-muted-foreground uppercase">Inventory Health</CardTitle>
-              <div className="p-2 bg-amber-500/10 rounded-lg">
-                <Package className="h-4 w-4 text-amber-600" />
-              </div>
-            </div>
-          </CardHeader>
-          <CardContent>
-            <div className={cn("text-3xl font-extrabold tracking-tight", lowStockProducts.length > 0 ? "text-amber-600" : "text-foreground")}>
-              {stats.productCount} <span className="text-sm font-bold text-muted-foreground">SKUs</span>
-            </div>
-            <div className="flex items-center gap-2 mt-2">
-              <Badge variant={lowStockProducts.length > 0 ? "destructive" : "outline"} className="text-[9px] font-bold px-1 font-mono">
-                {lowStockProducts.length > 0 ? `${lowStockProducts.length} AT RISK` : 'OPTIMAL'}
-              </Badge>
-              <span className="text-[10px] text-muted-foreground font-medium italic">Active registry</span>
-            </div>
-          </CardContent>
-           <CardFooter className="pt-0 pb-4">
-             <Link href="/dashboard/inventory/products" className="text-[10px] font-bold text-amber-600 hover:underline flex items-center gap-1">
-               Restock Desk <ArrowUpRight className="w-3 h-3" />
-             </Link>
-          </CardFooter>
-        </Card>
-
-        {/* Enterprise Domain Card */}
-        <Card className="border-border/50 shadow-sm hover:shadow-xl hover:border-indigo-500/20 transition-all duration-500 overflow-hidden group">
-          <div className="h-1.5 w-full bg-indigo-500/20 group-hover:bg-indigo-500 transition-colors" />
-          <CardHeader className="pb-2">
-            <div className="flex items-center justify-between">
-              <CardTitle className="text-xs font-bold tracking-widest text-muted-foreground uppercase">Enterprise Relations</CardTitle>
-              <div className="p-2 bg-indigo-500/10 rounded-lg">
-                <Users className="h-4 w-4 text-indigo-600" />
-              </div>
-            </div>
-          </CardHeader>
-          <CardContent>
-            <div className="text-3xl font-extrabold tracking-tight">
-              {stats.customerCount} <span className="text-sm font-bold text-muted-foreground">Accounts</span>
-            </div>
-            <div className="flex items-center gap-2 mt-2">
-              <Badge variant="outline" className="text-[9px] font-bold bg-indigo-500/5 border-indigo-500/10 px-1 font-mono">STABLE</Badge>
-              <span className="text-[10px] text-muted-foreground font-medium italic">CRM Sync active</span>
-            </div>
-          </CardContent>
-           <CardFooter className="pt-0 pb-4">
-             <Link href="/dashboard/sales/customers" className="text-[10px] font-bold text-indigo-600 hover:underline flex items-center gap-1">
-               Client Relations <ArrowUpRight className="w-3 h-3" />
-             </Link>
-          </CardFooter>
-        </Card>
-      </div>
-
-
-      {/* Charts */}
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        {/* Revenue Trend */}
-        <Card className="border-border/50 shadow-sm overflow-hidden bg-card/50 backdrop-blur-sm">
-          <CardHeader>
-            <CardTitle className="text-base font-bold text-foreground">Revenue Dynamics</CardTitle>
-            <CardDescription className="text-muted-foreground/90 font-medium">Monthly growth and collections trajectory</CardDescription>
-          </CardHeader>
-          <CardContent className="pt-0">
-            <ResponsiveContainer width="100%" height={300}>
-              <LineChart data={invoiceData}>
-                <defs>
-                  <linearGradient id="colorRev" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="5%" stopColor="hsl(var(--primary))" stopOpacity={0.1}/>
-                    <stop offset="95%" stopColor="hsl(var(--primary))" stopOpacity={0}/>
-                  </linearGradient>
-                </defs>
-                <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="hsl(var(--muted-foreground))" opacity={0.1} />
-                <XAxis dataKey="month" axisLine={false} tickLine={false} tick={{ fontSize: 10, fontWeight: 600, fill: 'currentColor' }} dy={10} className="text-muted-foreground" />
-                <YAxis axisLine={false} tickLine={false} tick={{ fontSize: 10, fontWeight: 600, fill: 'currentColor' }} className="text-muted-foreground" />
-                <Tooltip 
-                  contentStyle={{ backgroundColor: 'hsl(var(--card))', borderColor: 'hsl(var(--border))', borderRadius: '8px', fontSize: '12px', color: 'hsl(var(--foreground))' }}
-                  itemStyle={{ fontWeight: 'bold' }}
-                  labelStyle={{ color: 'hsl(var(--foreground))' }}
+          <CardContent className="h-[290px] min-w-0 pt-4">
+            <ResponsiveContainer width="100%" height="100%">
+              <LineChart data={invoiceData} margin={{ top: 8, right: 12, left: -16, bottom: 0 }}>
+                <CartesianGrid
+                  strokeDasharray="3 3"
+                  vertical={false}
+                  stroke="hsl(var(--border))"
+                />
+                <XAxis
+                  dataKey="month"
+                  axisLine={false}
+                  tickLine={false}
+                  tick={{ fontSize: 11, fill: "hsl(var(--muted-foreground))" }}
+                  dy={10}
+                />
+                <YAxis
+                  axisLine={false}
+                  tickLine={false}
+                  width={54}
+                  tick={{ fontSize: 10, fill: "hsl(var(--muted-foreground))" }}
+                />
+                <Tooltip
+                  cursor={{ stroke: "hsl(var(--border))", strokeDasharray: "4 4" }}
+                  contentStyle={{
+                    backgroundColor: "hsl(var(--card))",
+                    borderColor: "hsl(var(--border))",
+                    borderRadius: "12px",
+                    fontSize: "12px",
+                    color: "hsl(var(--foreground))",
+                  }}
+                  itemStyle={{ color: "hsl(var(--primary))", fontWeight: 600 }}
+                  labelStyle={{ color: "hsl(var(--muted-foreground))", marginBottom: 4 }}
                 />
                 <Line
                   type="monotone"
                   dataKey="revenue"
-                  stroke="hsl(var(--primary))"
                   name="Revenue"
-                  strokeWidth={4}
-                  dot={{ r: 4, fill: 'hsl(var(--primary))', strokeWidth: 2, stroke: 'hsl(var(--card))' }}
-                  activeDot={{ r: 6, strokeWidth: 0 }}
-                  animationDuration={1500}
+                  stroke="hsl(var(--primary))"
+                  strokeWidth={2.5}
+                  dot={{ r: 3, fill: "hsl(var(--primary))", strokeWidth: 2, stroke: "hsl(var(--card))" }}
+                  activeDot={{ r: 5, strokeWidth: 0 }}
+                  animationDuration={900}
                 />
               </LineChart>
             </ResponsiveContainer>
           </CardContent>
         </Card>
 
-        {/* Recent Activity Feed */}
-        <Card className="border-border/50 shadow-sm overflow-hidden flex flex-col bg-card/50 backdrop-blur-sm">
-          <CardHeader>
-            <div className="flex items-center justify-between">
-              <div>
-                <CardTitle className="text-base font-bold">Audit Trail</CardTitle>
-                <CardDescription>Real-time workspace activity monitor</CardDescription>
+        <Card className="min-w-0 shadow-sm">
+          <CardHeader className="pb-1">
+            <div className="flex items-start justify-between gap-3">
+              <div className="space-y-1">
+                <CardTitle className="text-base font-semibold">Recent activity</CardTitle>
+                <CardDescription>Latest changes in your workspace</CardDescription>
               </div>
-              <TrendingUp className="w-4 h-4 text-emerald-500" />
+              <span className="rounded-lg bg-sky-500/10 p-2 text-sky-600 dark:text-sky-400">
+                <Zap className="h-4 w-4" />
+              </span>
             </div>
           </CardHeader>
-          <CardContent className="flex-1 overflow-y-auto pr-2">
-            <div className="space-y-4">
-              {recentActivities.length > 0 ? (
-                recentActivities.map((activity) => (
-                  <div key={activity.id} className="flex items-start gap-4 p-3 rounded-lg hover:bg-muted/50 transition-colors group">
-                    <div className={cn(
-                      "mt-1 p-2 rounded-lg",
-                      activity.entity_type === 'invoice' ? "bg-blue-500/10" : "bg-indigo-500/10"
+          <CardContent className="pt-2">
+            {recentActivities.length > 0 ? (
+              <div className="divide-y divide-border/70">
+                {recentActivities.map((activity) => (
+                  <div key={activity.id} className="flex items-start gap-3 py-3 first:pt-1 last:pb-1">
+                    <span className={cn(
+                      "mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-xl",
+                      activity.entity_type === "invoice"
+                        ? "bg-sky-500/10 text-sky-600 dark:text-sky-400"
+                        : activity.entity_type === "customer"
+                          ? "bg-violet-500/10 text-violet-600 dark:text-violet-400"
+                          : "bg-amber-500/10 text-amber-600 dark:text-amber-400"
                     )}>
-                      {activity.entity_type === 'invoice' ? (
-                        <FileText className="w-4 h-4 text-blue-600 dark:text-blue-400" />
-                      ) : activity.entity_type === 'customer' ? (
-                        <Users className="w-4 h-4 text-indigo-600 dark:text-indigo-400" />
+                      {activity.entity_type === "invoice" ? (
+                        <FileText className="h-4 w-4" />
+                      ) : activity.entity_type === "customer" ? (
+                        <Users className="h-4 w-4" />
                       ) : (
-                        <Zap className="w-4 h-4 text-amber-500" />
+                        <Package className="h-4 w-4" />
                       )}
-                    </div>
-                    <div className="flex-1 min-w-0">
-                      <p className="text-sm font-bold truncate group-hover:text-primary transition-colors text-foreground tracking-widest">{activity.title}</p>
-                      <p className="text-xs text-muted-foreground truncate">{activity.detail}</p>
-                    </div>
-                    <div className="text-[10px] font-bold text-muted-foreground whitespace-nowrap bg-muted/50 dark:bg-muted/20 px-2 py-1 rounded">
-                      {activity.created_at}
+                    </span>
+                    <div className="min-w-0 flex-1">
+                      <p className="truncate text-sm font-semibold text-foreground">{activity.title}</p>
+                      <p className="mt-0.5 truncate text-xs text-muted-foreground">{activity.detail || "Workspace record updated"}</p>
+                      <p className="mt-1 text-[11px] text-muted-foreground/80">{activity.created_at}</p>
                     </div>
                   </div>
-                ))
-              ) : (
-                <div className="flex flex-col items-center justify-center py-12 text-center">
-                  <Package className="w-12 h-12 text-muted-foreground mb-4 opacity-40" />
-                  <p className="text-sm font-bold text-muted-foreground/80">No recent activity pulse detected.</p>
-                </div>
-              )}
-            </div>
+                ))}
+              </div>
+            ) : (
+              <div className="flex min-h-[210px] flex-col items-center justify-center px-4 text-center">
+                <span className="mb-3 flex h-11 w-11 items-center justify-center rounded-xl bg-muted text-muted-foreground">
+                  <FileText className="h-5 w-5" />
+                </span>
+                <p className="text-sm font-semibold text-foreground">No activity yet</p>
+                <p className="mt-1 max-w-[220px] text-xs text-muted-foreground">
+                  New invoices, customer updates, and stock changes will appear here.
+                </p>
+              </div>
+            )}
           </CardContent>
         </Card>
-      </div>
+      </section>
 
-      {/* Low Stock Alerts */}
       {lowStockProducts.length > 0 && (
-        <Card className="border-amber-500/20 bg-amber-500/5 shadow-none overflow-hidden border-2">
-          <CardHeader>
-            <CardTitle className="flex items-center gap-2 text-amber-600 dark:text-amber-400 font-bold tracking-widest text-xs">
-              <AlertCircle className="w-4 h-4" />
-              Critical Inventory Conflict
-            </CardTitle>
-            <CardDescription className="text-amber-600/70 font-medium">System has detected items below safety thresholds.</CardDescription>
-          </CardHeader>
-          <CardContent>
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              {lowStockProducts.map((product) => (
-                <div
-                  key={product.id}
-                  className="flex items-center justify-between p-4 bg-card border border-amber-500/10 rounded-xl group hover:border-amber-500/30 transition-all duration-300 shadow-sm"
-                >
-                  <div className="flex items-center gap-3">
-                    <div className="p-2 bg-amber-500/10 rounded-lg group-hover:scale-110 transition-transform">
-                      <Package className="w-4 h-4 text-amber-600" />
-                    </div>
-                    <div>
-                      <p className="font-bold text-sm tracking-tight">{product.name}</p>
-                      <div className="flex items-center gap-2 mt-1">
-                        <div className="h-1.5 w-24 bg-muted rounded-full overflow-hidden">
-                           <div className="h-full bg-amber-500" style={{ width: `${(product.quantity / product.min_stock_level) * 100}%` }} />
-                        </div>
-                        <p className="text-[10px] font-bold text-amber-600">
-                          {product.quantity} / {product.min_stock_level} Unit
-                        </p>
-                      </div>
-                    </div>
-                  </div>
-                  <Link
-                    href={`/dashboard/inventory?search=${product.name}`}
-                    className="text-[10px] px-4 py-2 bg-amber-600 text-white font-bold rounded hover:bg-amber-700 transition shadow-lg shadow-amber-600/20"
-                  >
-                    Restock
-                  </Link>
-                </div>
-              ))}
+        <Card className="overflow-hidden border-amber-500/25 bg-amber-500/[0.04] shadow-sm">
+          <CardHeader className="pb-3">
+            <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+              <div className="space-y-1">
+                <CardTitle className="flex items-center gap-2 text-base font-semibold text-foreground">
+                  <AlertCircle className="h-4 w-4 text-amber-600 dark:text-amber-400" />
+                  Low stock alerts
+                </CardTitle>
+                <CardDescription>Products that have reached or fallen below their minimum stock level.</CardDescription>
+              </div>
+              <Badge variant="outline" className="w-fit border-amber-500/30 bg-amber-500/10 text-amber-700 dark:text-amber-300">
+                {lowStockProducts.length} items to review
+              </Badge>
             </div>
+          </CardHeader>
+          <CardContent className="grid grid-cols-1 gap-3 pt-0 md:grid-cols-2">
+            {lowStockProducts.map((product) => (
+              <div
+                key={product.id}
+                className="flex min-w-0 items-center justify-between gap-3 rounded-xl border border-amber-500/15 bg-card p-3.5"
+              >
+                <div className="flex min-w-0 items-center gap-3">
+                  <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-amber-500/10 text-amber-600 dark:text-amber-400">
+                    <Package className="h-4 w-4" />
+                  </span>
+                  <div className="min-w-0">
+                    <p className="truncate text-sm font-semibold text-foreground">{product.name}</p>
+                    <p className="mt-0.5 text-xs text-muted-foreground">
+                      {product.quantity} in stock · minimum {product.min_stock_level}
+                    </p>
+                  </div>
+                </div>
+                <Link
+                  href={`/dashboard/inventory?search=${encodeURIComponent(product.name)}`}
+                  className="shrink-0 rounded-lg px-3 py-2 text-xs font-semibold text-amber-700 transition-colors hover:bg-amber-500/10 dark:text-amber-300"
+                >
+                  Review
+                </Link>
+              </div>
+            ))}
           </CardContent>
         </Card>
       )}
 
-      {/* Subscription Info */}
-      <Card className="border-primary/20 bg-primary/5 shadow-none overflow-hidden relative group border-2">
-        <div className="absolute top-0 right-0 p-8 opacity-5 group-hover:opacity-10 transition-opacity">
-          <Zap className="w-32 h-32 text-primary" />
-        </div>
-        <CardHeader>
-          <CardTitle className="flex items-center gap-2 text-primary font-bold tracking-widest text-xs">
-            <Zap className="w-4 h-4 fill-primary" />
-            Workspace Capability
-          </CardTitle>
-          <CardDescription className="font-medium">Infrastructure status and enterprise scalability options.</CardDescription>
-        </CardHeader>
-        <CardContent>
-          <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
-            <div className="flex items-center gap-4">
-              <div className="p-3 bg-primary/10 rounded-xl border border-primary/20 shadow-inner">
-                <ShieldCheck className="w-6 h-6 text-primary" />
-              </div>
-              <div>
-                <p className="text-[10px] text-muted-foreground font-bold tracking-widest">Active Infrastructure</p>
-                <div className="flex items-center gap-2">
-                  <p className="text-3xl font-bold tracking-tight">{subscriptionPlan}</p>
-                  <span className="px-2 py-1 bg-emerald-500/10 text-emerald-600 text-[9px] font-bold rounded border border-emerald-500/20 tracking-widest">Verified</span>
-                </div>
-              </div>
+      <Card className="overflow-hidden border-primary/20 bg-primary/[0.035] shadow-sm">
+        <CardContent className="flex flex-col gap-4 p-5 sm:flex-row sm:items-center sm:justify-between">
+          <div className="flex min-w-0 items-center gap-3">
+            <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary">
+              <ShieldCheck className="h-5 w-5" />
+            </span>
+            <div className="min-w-0">
+              <p className="text-sm font-semibold text-foreground">Current subscription</p>
+              <p className="mt-1 text-xs text-muted-foreground">
+                Your workspace is using the {subscriptionPlan} plan.
+              </p>
             </div>
+          </div>
+          <div className="flex flex-col gap-2 sm:items-end">
+            <Badge variant="outline" className="w-fit border-emerald-500/25 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300">
+              Active plan
+            </Badge>
             <Link
               href="/dashboard/subscription"
-              className="px-8 py-3 bg-primary text-primary-foreground text-xs font-bold rounded-lg hover:shadow-xl hover:shadow-primary/20 transition-all duration-300 tracking-widest"
+              className="inline-flex h-9 items-center justify-center gap-2 rounded-lg bg-primary px-3.5 text-xs font-semibold text-primary-foreground transition-colors hover:bg-primary/90"
             >
-              Management Console
+              Manage subscription
+              <ArrowUpRight className="h-3.5 w-3.5" />
             </Link>
           </div>
         </CardContent>
