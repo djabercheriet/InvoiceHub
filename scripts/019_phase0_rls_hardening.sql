@@ -651,10 +651,31 @@ SET search_path = ''
 AS $function$
 DECLARE
   v_start_cursor bigint;
+  v_store_company uuid;
+  v_caller_role text := auth.jwt() ->> 'role';
 BEGIN
   IF p_store_id IS NULL OR pg_catalog.length(pg_catalog.btrim(p_store_id)) = 0
-     OR p_count IS NULL  THEN
+     OR p_count IS NULL OR p_count > 10000 THEN
     RAISE EXCEPTION 'Invalid cursor allocation request' USING ERRCODE = '22023';
+  END IF;
+
+  -- POS sync servers use service_role. A signed-in dashboard caller may only
+  -- allocate cursors for a store inside their own tenant. Anonymous callers
+  -- cannot mutate sync cursors even if a store_id is guessed or leaked.
+  IF v_caller_role IS DISTINCT FROM 'service_role' THEN
+    IF auth.uid() IS NULL THEN
+      RAISE EXCEPTION 'Unauthorized' USING ERRCODE = '42501';
+    END IF;
+
+    SELECT s.company_id
+      INTO v_store_company
+      FROM public.pos_stores AS s
+     WHERE s.store_id = p_store_id;
+
+    IF v_store_company IS NULL
+       OR v_store_company IS DISTINCT FROM private.get_my_company_id_impl() THEN
+      RAISE EXCEPTION 'Store is not owned by the current tenant' USING ERRCODE = '42501';
+    END IF;
   END IF;
 
   IF p_count <= 0 THEN
@@ -1859,7 +1880,7 @@ GRANT EXECUTE ON FUNCTION private.platform_revoke_user_access_impl(uuid) TO auth
 GRANT EXECUTE ON FUNCTION private.increment_usage_impl(uuid, text, integer) TO authenticated, service_role;
 GRANT EXECUTE ON FUNCTION private.activate_pos_license_v1_impl(text, text) TO anon, authenticated, service_role;
 GRANT EXECUTE ON FUNCTION private.activate_pos_license_v2_impl(text, text, text) TO anon, authenticated, service_role;
-GRANT EXECUTE ON FUNCTION private.allocate_pos_sync_cursors_impl(text, integer) TO anon, authenticated, service_role;
+GRANT EXECUTE ON FUNCTION private.allocate_pos_sync_cursors_impl(text, integer) TO authenticated, service_role;
 
 REVOKE ALL ON FUNCTION public.is_super_admin() FROM PUBLIC, anon, authenticated, service_role;
 REVOKE ALL ON FUNCTION public.get_my_company_id() FROM PUBLIC, anon, authenticated, service_role;
@@ -1887,7 +1908,7 @@ GRANT EXECUTE ON FUNCTION public.phase0_rls_is_active() TO authenticated, servic
 GRANT EXECUTE ON FUNCTION public.increment_usage(uuid, text, integer) TO authenticated, service_role;
 GRANT EXECUTE ON FUNCTION public.activate_pos_license(text, text) TO anon, authenticated, service_role;
 GRANT EXECUTE ON FUNCTION public.activate_pos_license(text, text, text) TO anon, authenticated, service_role;
-GRANT EXECUTE ON FUNCTION public.allocate_pos_sync_cursors(text, integer) TO anon, authenticated, service_role;
+GRANT EXECUTE ON FUNCTION public.allocate_pos_sync_cursors(text, integer) TO authenticated, service_role;
 
 -- Trigger-only functions are not RPC endpoints.
 CREATE OR REPLACE FUNCTION public.update_updated_at_column()
