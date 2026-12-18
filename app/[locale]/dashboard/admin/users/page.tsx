@@ -111,7 +111,7 @@ export default function AdminUsersPage() {
       toast.success('InvoiceHub access revoked. Authentication identity retained.')
       fetchUsers()
     } catch (err: any) {
-      toast.error('Identity purge failed.')
+      toast.error('Access revocation failed.')
     }
   }
 
@@ -156,8 +156,8 @@ export default function AdminUsersPage() {
       {/* Analytics Row */}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
         {[
-          { label: 'Authorized Personel', value: users.length, icon: Fingerprint, color: 'text-primary' },
-          { label: 'High-Level Access', value: users.filter(u => u.role === 'admin').length, icon: ShieldAlert, color: 'text-amber-500' },
+          { label: 'Active Users', value: users.filter(u => u.is_active).length, icon: Fingerprint, color: 'text-primary' },
+          { label: 'High-Level Access', value: users.filter(u => u.is_active && ['owner', 'admin'].includes(u.role)).length, icon: ShieldAlert, color: 'text-amber-500' },
           { label: 'Identity Integrity', value: '100%', icon: ShieldCheck, color: 'text-primary' },
         ].map((kpi, i) => (
           <Card key={i} className="glass-card group overflow-hidden border-border/40 hover:border-primary/30 transition-all duration-500 shadow-xl shadow-black/5">
@@ -212,7 +212,7 @@ export default function AdminUsersPage() {
                             <div className="w-12 h-12 rounded-full bg-primary/10 flex items-center justify-center text-primary font-black text-xs uppercase italic shadow-lg shadow-black/5 group-hover:scale-110 transition-transform ring-4 ring-background">
                               {profile.full_name?.substring(0,2).toUpperCase() || 'OP'}
                             </div>
-                            <div className="absolute -bottom-1 -right-1 w-4 h-4 rounded-full bg-emerald-500 border-2 border-background" />
+                            <div className={cn("absolute -bottom-1 -right-1 w-4 h-4 rounded-full border-2 border-background", profile.is_active ? "bg-emerald-500" : "bg-muted-foreground")} />
                           </div>
                           <div>
                             <div className="font-bold text-foreground tracking-tight">{profile.full_name || 'Unknown Operator'}</div>
@@ -269,7 +269,7 @@ export default function AdminUsersPage() {
                                 className="flex items-center gap-3 p-3 rounded-xl focus:bg-destructive/10 focus:text-destructive text-destructive cursor-pointer"
                              >
                                 <Trash2 className="w-4 h-4" />
-                                <span className="font-bold text-xs uppercase tracking-widest">Purge Identity</span>
+                                <span className="font-bold text-xs uppercase tracking-widest">Revoke Access</span>
                              </DropdownMenuItem>
                           </DropdownMenuContent>
                        </DropdownMenu>

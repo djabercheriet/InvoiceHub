@@ -5,6 +5,26 @@
 ALTER TABLE public.profiles
   ADD COLUMN IF NOT EXISTS is_active boolean NOT NULL DEFAULT true;
 
+CREATE OR REPLACE FUNCTION public.phase0_rls_is_active()
+RETURNS boolean
+LANGUAGE sql
+STABLE
+SECURITY DEFINER
+SET search_path = ''
+AS $function$
+  SELECT
+    NOT pg_catalog.has_table_privilege('anon', 'public.invoices', 'SELECT')
+    AND EXISTS (
+      SELECT 1
+        FROM pg_catalog.pg_policies AS p
+       WHERE p.schemaname = 'public'
+         AND p.tablename = 'invoices'
+         AND p.policyname = 'invoices_tenant_select'
+    );
+$function$;
+
+REVOKE ALL ON FUNCTION public.phase0_rls_is_active() FROM PUBLIC;
+
 CREATE OR REPLACE FUNCTION public.platform_users_directory()
 RETURNS TABLE (
   id uuid,
@@ -60,6 +80,10 @@ DECLARE
 BEGIN
   IF NOT public.is_super_admin() THEN
     RAISE EXCEPTION 'Forbidden' USING ERRCODE = '42501';
+  END IF;
+
+  IF NOT public.phase0_rls_is_active() THEN
+    RAISE EXCEPTION 'Role changes are paused until the Phase 0 RLS migration is deployed' USING ERRCODE = '55000';
   END IF;
 
   IF p_user_id IS NULL
@@ -123,6 +147,10 @@ DECLARE
 BEGIN
   IF NOT public.is_super_admin() THEN
     RAISE EXCEPTION 'Forbidden' USING ERRCODE = '42501';
+  END IF;
+
+  IF NOT public.phase0_rls_is_active() THEN
+    RAISE EXCEPTION 'Access revocation is paused until the Phase 0 RLS migration is deployed' USING ERRCODE = '55000';
   END IF;
 
   IF p_user_id IS NULL OR p_user_id = auth.uid() THEN
