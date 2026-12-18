@@ -57,3 +57,17 @@ WHERE schemaname = 'public'
     'licenses','activations','subscription_plans','platform_settings'
   )
 ORDER BY tablename, policyname;
+
+
+SELECT
+  (SELECT count(*)
+     FROM information_schema.triggers
+    WHERE event_object_schema = 'auth'
+      AND event_object_table = 'users'
+      AND trigger_name = 'on_auth_user_created_workspace') AS business_workspace_trigger_count,
+  (SELECT count(*)
+     FROM pg_proc AS p
+     JOIN pg_namespace AS n ON n.oid = p.pronamespace
+    WHERE n.nspname = 'public'
+      AND p.proname = 'handle_new_user') AS business_workspace_function_count,
+  public.phase0_rls_is_active() AS phase0_rls_active;
