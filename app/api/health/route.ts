@@ -32,10 +32,17 @@ export async function GET() {
     }
 
     // 2. Check Email Configuration
+    const isProductionEnvironment = process.env.VERCEL_ENV
+      ? process.env.VERCEL_ENV === 'production'
+      : process.env.NODE_ENV === 'production';
+
     if (process.env.RESEND_API_KEY) {
-      healthStatus.services.email = 'healthy (Resend)';
+      healthStatus.services.email = 'healthy (Resend configured)';
+    } else if (isProductionEnvironment) {
+      healthStatus.services.email = 'unconfigured (RESEND_API_KEY missing)';
+      healthStatus.status = 'degraded';
     } else {
-      healthStatus.services.email = 'healthy (Development/Ethereal)';
+      healthStatus.services.email = 'healthy (Development/Ethereal fallback)';
     }
 
     // 3. Check Job Queue (Internal check)

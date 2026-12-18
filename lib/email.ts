@@ -187,6 +187,16 @@ async function sendRawEmail({ to, subject, html, attachments = [] }: {
     }
   }
 
+  const isProductionEnvironment = process.env.VERCEL_ENV
+    ? process.env.VERCEL_ENV === 'production'
+    : process.env.NODE_ENV === 'production';
+
+  if (isProductionEnvironment) {
+    const message = 'Production email delivery is not configured. Set RESEND_API_KEY before sending invoices.';
+    console.error('[Email Configuration]', message);
+    return { success: false, error: message };
+  }
+
   // Fallback to Ethereal
   try {
     const testAccount = await nodemailer.createTestAccount();
