@@ -1,5 +1,5 @@
 import { NextResponse } from 'next/server';
-import { createClient } from '@/lib/supabase/server';
+import { createAdminClient } from '@/lib/supabase/admin';
 
 export const dynamic = 'force-dynamic';
 
@@ -16,8 +16,10 @@ export async function GET() {
 
   try {
     // 1. Check Database
-    const supabase = await createClient();
-    const { error: dbError } = await supabase.from('companies').select('count', { count: 'exact', head: true });
+    const supabase = createAdminClient();
+    // Health probes are server-side diagnostics. Use the service client so
+    // the probe can verify connectivity without weakening anonymous RLS.
+    const { error: dbError } = await supabase.from('companies').select('id', { count: 'exact', head: true });
     
     if (dbError) {
       healthStatus.services.database = 'unhealthy';
@@ -39,7 +41,10 @@ export async function GET() {
     healthStatus.services.jobs = `healthy (${driver})`;
 
     const statusCode = healthStatus.status === 'healthy' ? 200 : 503;
-    return NextResponse.json(healthStatus, { status: statusCode });
+    return NextResponse.json(healthStatus, {
+      status: statusCode,
+      headers: { 'Cache-Control': 'no-store' },
+    });
 
   } catch (error: any) {
     return NextResponse.json({
