@@ -1,6 +1,7 @@
-import { getInvoiceByToken } from '@/lib/domain/invoices/invoice.repository';
-import { invoiceService } from '@/lib/domain/invoices/invoice.service';
-import { activityService } from '@/lib/domain/activities/activity.service';
+import {
+  getInvoiceByToken,
+  markInvoiceViewedByToken,
+} from '@/lib/domain/invoices/invoice.repository';
 import { Card, CardContent, CardHeader, CardTitle, CardFooter } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { PayPalButton } from "@/components/portal/paypal-button";
@@ -31,23 +32,14 @@ export default async function PortalInvoiceViewPage({ params }: { params: { toke
     );
   }
 
-  // Track 'viewed' status if it's currently draft or sent
+  // Record public views through the token-scoped RPC. The public route
+  // never receives direct UPDATE access to the invoices table.
   if (['draft', 'sent'].includes(invoice.status)) {
     try {
-      await invoiceService.updateInvoice(invoice.id, { status: 'viewed' });
-      // activityService logging is already handled inside invoiceService.updateInvoice
+      await markInvoiceViewedByToken(token);
     } catch (err) {
-      console.error('Failed to update views:', err);
+      console.error('Failed to record invoice view:', err);
     }
-  } else {
-    // Still log the view activity even if status doesn't change
-    await activityService.logActivity({
-      companyId: invoice.company_id,
-      entityType: 'invoice',
-      entityId: invoice.id,
-      activityType: 'invoice.viewed',
-      metadata: { ip: 'portal-access' }
-    });
   }
 
   const isPaid = invoice.status === 'paid';
