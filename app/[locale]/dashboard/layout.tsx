@@ -1,5 +1,6 @@
 import "@/styles/dashboard-refinement.css";
 import { getUserContext } from "@/lib/auth/authorization";
+import { createClient } from "@/lib/supabase/server";
 import { redirect } from "next/navigation";
 import { DashboardSidebar } from "@/components/dashboard-sidebar";
 import { DashboardHeader } from "@/components/dashboard-header";
